@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير الديون - Debt Manager (Online)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            min-height:100vh; display:flex; justify-content:center; align-items:center; padding:20px;
+            direction: rtl; text-align: right; /* <<< مهمة: اجعل النص يمين */
+        }
+        .container { background:white; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3);
+            max-width:1200px; width:100%; overflow:hidden; }
+
+        .header{
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            color:white; padding:30px; text-align: right; /* <<< اجعل العنوان يمين */
+        }
+        .header h1{ font-size:2.5em; margin-bottom:10px; } 
+        .header p{ font-size:1.1em; opacity:.9; }
+
+        .content{ padding:30px; text-align: right; } /* <<< المحتوى يمين */
+        .section{
+            margin-bottom:30px; padding:20px; background:#f8f9fa;
+            border-radius:10px; border-left:4px solid #667eea;
+            text-align: right; /* <<< العناوين داخل القسم يمين */
+        }
+        .section h2{ color:#667eea; margin-bottom:15px; font-size:1.5em; } 
+        .section h3{ color:#764ba2; margin-top:20px; margin-bottom:10px; font-size:1.2em; }
+
+        .form-group{ margin-bottom:15px; } 
+        label{ display:block; margin-bottom:8px; color:#333; font-weight:600; text-align: right; }
+
+        input,select,textarea{
+            width:100%; padding:12px; border:2px solid #ddd; border-radius:8px;
+            font-size:1em; transition:border-color .3s; font-family:inherit;
+            text-align: right; /* <<< اجعل النص داخل الحقول يمين */
+            direction: rtl;    /* <<< تأكيد اتجاه داخل الحقول */
+        }
+
+        input:focus, select:focus, textarea:focus{ outline:none; border-color:#667eea; } 
+        textarea{ resize:vertical; min-height:80px; }
+
+        .button-group{ display:flex; gap:10px; flex-wrap:wrap; } 
+        button{
+            padding:12px 24px; border:none; border-radius:8px;
+            font-size:1em; font-weight:600; cursor:pointer; transition:all .3s;
+        }
+        .btn-primary{
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            color:white; flex:1; min-width:150px;
+        }
+        .btn-secondary{ background:#e0e0e0; color:#333; flex:1; min-width:150px; } 
+        .btn-danger{ background:#ff6b6b; color:white; padding:8px 16px; font-size:.9em; }
+
+        .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 20px rgba(102,126,234,.3); } 
+        .btn-secondary:hover{ background:#d0d0d0; } 
+        .btn-danger:hover{ background:#ff5252; }
+
+        .debts-list{ list-style:none; padding:0; } 
+        .debt-item{ background:white; padding:15px; margin-bottom:10px; border-radius:8px; border-left:4px solid #667eea;
+            display:flex; justify-content:space-between; align-items:center; gap:12px; direction: rtl;
+        }
+
+        .debt-info{ flex:1; text-align: right; } 
+        .debt-contact{ font-weight:600; color:#333; margin-bottom:5px; font-size:1.1em; } 
+        .debt-amount{ color:#d32f2f; font-size:1.2em; font-weight:700; margin-bottom:5px; }
+
+        .empty-message{ text-align:center; color:#999; padding:20px; font-style:italic; } 
+        .welcome-screen{ text-align:center; padding:60px 30px; } 
+        .welcome-screen h2{ color:#667eea; font-size:2em; margin-bottom:20px; } 
+        .welcome-screen p{ color:#666; font-size:1.1em; margin-bottom:30px; }
+
+        .welcome-input{ max-width:500px; margin:0 auto 20px; } 
+        .hidden{ display:none; } 
+
+        .three-column{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; } 
+        .two-column{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+        @media(max-width:1024px){ .three-column{ grid-template-columns:1fr 1fr; } } 
+        @media(max-width:768px){
+            .three-column, .two-column{ grid-template-columns:1fr; } 
+            .header h1{ font-size:1.8em; } 
+            .button-group{ flex-direction:column; } 
+            .btn-primary, .btn-secondary{ width:100%; } 
+        }
+
+        .success-message{ background:#e0f2e0; color:#2e7d32; padding:15px; border-radius:8px; margin-bottom:15px; border-left:4px solid #2e7d32; } 
+        .error-message{ background:#ffe0e0; color:#d32f2f; padding:15px; border-radius:8px; margin-bottom:15px; border-left:4px solid #d32f2f; }
+
+        .user-info{ background:#f0f4ff; padding:15px; border-radius:8px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; direction: rtl; }
+        .user-details{ flex:1; text-align: right; }
+        .user-name{ font-weight:600; color:#667eea; font-size:1.1em; }
+        .user-phone{ color:#666; font-size:.9em; margin-top:5px; }
+        .logout-btn{ background:#ff6b6b; color:white; padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-weight:600; }
+        .logout-btn:hover{ background:#ff5252; }
+
+        .user-list{ list-style:none; max-height:300px; overflow-y:auto; padding:0; }
+        .user-item{ background:white; padding:12px; margin-bottom:8px; border-radius:8px; border-left:3px solid #667eea; cursor:pointer; transition:all .3s; display:flex; justify-content:space-between; align-items:center; direction: rtl; text-align: right; }
+        .user-item:hover{ background:#f0f4ff; transform:translateX(-5px); } 
+        .user-item-name{ font-weight:600; color:#333; } 
+        .user-item-phone{ color:#999; font-size:.9em; margin-top:3px; } 
+
+        .debt-badge{ display:inline-block; padding:4px 12px; border-radius:20px; font-size:.85em; margin-top:5px; } 
+        .debt-badge.owed{ background:#ffe0e0; color:#d32f2f; } 
+        .debt-badge.owed-to-me{ background:#e0f2e0; color:#2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="">
+            <div class="header">
+                <h1>🏦 مدير الديون</h1>
+                <p>Debt Manager</p>
+            </div>
+            <div class="content">
+                <div class="welcome-screen">
+                    <h2>أهلاً وسهلاً</h2>
+                    <p>يرجى إدخال بيانات الدخول الخاصة بك</p>
+                    <div class="welcome-input">
+                        <div class="form-group">
+                            <label>اسمك الكامل</label>
+                            <input type="text" id="userNameInput" placeholder="أدخل اسمك الكامل" />
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف الليبي</label>
+                            <input type="tel" id="userPhoneInput" placeholder="0912345678 أو 218912345678" />
+                        </div>
+                        <div class="form-group">
+                            <label>رمز المرور</label>
+                            <input type="password" id="userPassInput" placeholder="أدخل رمز المرور" />
+                        </div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <button class="btn-primary" onclick="startApp()">ابدأ الآن</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Screen -->
+        <div id="mainScreen" class="hidden" style="display:none;">
+            <div class="header">
+                <h1>🏦 مدير الديون</h1>
+                <p>Debt Manager</p>
+            </div>
+            <div class="content">
+                <div class="user-info">
+                    <div class="user-details">
+                        <div class="user-name" id="userDisplay"></div>
+                        <div class="user-phone" id="userPhoneDisplay"></div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+                </div>
+
+                <div id="messageContainer"></div>
+
+                <!-- 3 columns -->
+                <div class="three-column">
+
+                    <!-- Add user -->
+                    <div>
+                        <div class="section">
+                            <h2>➕ إضافة مستخدم جديد</h2>
+                            <div class="form-group">
+                                <label>اسم المستخدم</label>
+                                <input type="text" id="newUserNameInput" placeholder="أدخل الاسم" />
+                            </div>
+                            <div class="form-group">
+                                <label>رقم الهاتف</label>
+                                <input type="tel" id="newUserPhoneInput" placeholder="218912345678 أو 0912345678" />
+                            </div>
+                            <div style="margin-top:10px;">
+                                <button class="btn-primary" onclick="addNewUser()">إضافة المستخدم</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add debt -->
+                    <div>
+                        <div class="section">
+                            <h2>💰 إضافة دين</h2>
+
+                            <div class="form-group">
+                                <label>المديون (اختر من القائمة)</label>
+                                <select id="debtorSelect">
+                                    <option value="">-- اختر مستخدماً --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>المبلغ (دينار ليبي)</label>
+                                <input type="number" id="amountInput" step="0.01" min="0" />
+                            </div>
+
+                            <div class="form-group">
+                                <label>الوصف (اختياري)</label>
+                                <textarea id="descriptionInput" placeholder="أدخل وصف الدين..."></textarea>
+                            </div>
+
+                            <div style="margin-top:10px;">
+                                <button class="btn-primary" onclick="addDebt()">إضافة الدين</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Users list -->
+                    <div>
+                        <div class="section">
+                            <h2>👥 المستخدمون</h2>
+                            <ul id="usersList" class="user-list">
+                                <li class="empty-message">لا يوجد مستخدمون</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My debts -->
+                <div class="section" style="margin-top:30px;">
+                    <h2>💳 الديون التي عليّ</h2>
+                    <ul class="debts-list" id="myDebtsList">
+                        <li class="empty-message">لا توجد ديون عليك حالياً</li>
+                    </ul>
+                </div>
+
+                <!-- Debts to Me -->
+                <div class="section" style="margin-top:30px;">
+                    <h2>📋 الديون التي لي</h2>
+                    <ul class="debts-list" id="debtsToMeList">
+                        <li class="empty-message">لا توجد ديون لك حالياً</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE + APP LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import {
+            getDatabase, ref, set, push, onValue, update, remove, get
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyCsF7XAErmQ8s2RxVjtdfMXziMlYVyVkSI",
+          authDomain: "debt-manager-b79c9.firebaseapp.com",
+          databaseURL: "https://debt-manager-b79c9-default-rtdb.firebaseio.com",
+          projectId: "debt-manager-b79c9",
+          storageBucket: "debt-manager-b79c9.firebasestorage.app",
+          messagingSenderId: "337936573776",
+          appId: "1:337936573776:web:86b4c646eaf9602d64b855",
+          measurementId: "G-29DGE3QNWQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let currentUser = null;
+        let currentUserPhone = null;
+        let users = [];
+        let debts = [];
+
+        function validateLibyanPhone(phone) {
+            phone = phone.replace(/\s/g, '');
+            const p = [/^218(9[1-9])\d{7}$/, /^0(9[1-9])\d{7}$/];
+            return p.some(r => r.test(phone));
+        }
+        function formatPhone(phone) {
+            phone = phone.replace(/\s/g, '');
+            return phone.startsWith('0')
+                ? '218' + phone.substring(1)
+                : phone;
+        }
+
+        async function sha256hex(str) {
+            const buf = new TextEncoder().encode(str);
+            const hash = await crypto.subtle.digest("SHA-256", buf);
+            return [...new Uint8Array(hash)]
+                .map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        const usersRef = ref(db, 'users');
+        const debtsRef = ref(db, 'debts');
+
+        onValue(usersRef, snap => {
+            const val = snap.val() || {};
+            users = Object.values(val);
+            updateUsersList();
+            updateDebtorSelect();
+        });
+
+        onValue(debtsRef, snap => {
+            const val = snap.val() || {};
+            debts = Object.keys(val).map(k => ({...val[k], _key:k}));
+            updateMyDebtsList();
+            updateDebtsToMeList();
+        });
+
+        function showWelcomeScreen(){
+            document.getElementById('welcomeScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+        }
+        function showMainScreen(){
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+            document.getElementById('userDisplay').textContent = currentUser;
+            document.getElementById('userPhoneDisplay').textContent = currentUserPhone;
+        }
+
+        async function startApp(){
+            const name = document.getElementById('userNameInput').value.trim();
+            const phoneRaw = document.getElementById('userPhoneInput').value.trim();
+            const pass = document.getElementById('userPassInput').value;
+
+            if (!name || !phoneRaw || !pass) {
+                showMessage("املأ جميع الحقول", "error");
+                return;
+            }
+            if (!validateLibyanPhone(phoneRaw)) {
+                showMessage("رقم الهاتف غير صالح", "error");
+                return;
+            }
+
+            const phone = formatPhone(phoneRaw);
+            const passHash = await sha256hex(pass);
+
+            const snap = await get(ref(db, 'users/'+phone));
+            if (snap.exists()) {
+                const u = snap.val();
+                if (!u.passHash) {
+                    await update(ref(db, 'users/'+phone), { passHash, name });
+                } else if (u.passHash !== passHash) {
+                    showMessage("رمز المرور غير صحيح", "error");
+                    return;
+                }
+                currentUser = u.name || name;
+                currentUserPhone = phone;
+            } else {
+                const newUser = {
+                    id: Date.now(),
+                    name, phone,
+                    passHash,
+                    createdAt: new Date().toLocaleString(),
+                    createdAtTs: Date.now()
+                };
+                await set(ref(db, 'users/'+phone), newUser);
+                currentUser = name;
+                currentUserPhone = phone;
+            }
+
+            document.getElementById('userNameInput').value = '';
+            document.getElementById('userPhoneInput').value = '';
+            document.getElementById('userPassInput').value = '';
+
+            showMainScreen();
+
+            // 🔥 ميزة الدخول التلقائي
+            localStorage.setItem("loggedUser", JSON.stringify({
+                name: currentUser,
+                phone: currentUserPhone
+            }));
+        }
+
+        async function addNewUser(){
+            const name = document.getElementById('newUserNameInput').value.trim();
+            const phoneRaw = document.getElementById('newUserPhoneInput').value.trim();
+
+            if (!name || !phoneRaw) return showMessage("املأ جميع الحقول","error");
+            if (!validateLibyanPhone(phoneRaw)) return showMessage("رقم غير صالح","error");
+
+            const phone = formatPhone(phoneRaw);
+            const snap = await get(ref(db,"users/"+phone));
+            if (snap.exists()) return showMessage("المستخدم موجود","error");
+
+            const u = {
+                id: Date.now(),
+                name,
+                phone,
+                createdAt: new Date().toLocaleString(),
+                createdAtTs: Date.now()
+            };
+            await set(ref(db,"users/"+phone), u);
+
+            document.getElementById('newUserNameInput').value = '';
+            document.getElementById('newUserPhoneInput').value = '';
+            showMessage("تمت الإضافة","success");
+        }
+
+        async function addDebt(){
+            const debtorId = document.getElementById('debtorSelect').value;
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const desc = document.getElementById('descriptionInput').value.trim();
+
+            if (!debtorId || !amount || amount<=0)
+                return showMessage("املأ البيانات","error");
+
+            const debtor = users.find(u => u.id == debtorId);
+            const me = users.find(u => u.phone === currentUserPhone);
+
+            if (!debtor || !me)
+                return showMessage("خطأ بالنظام","error");
+
+            if (debtor.id === me.id)
+                return showMessage("لا يمكنك إضافة دين لنفسك","error");
+
+            const debt = {
+                id: Date.now(),
+                creditorId: me.id,
+                creditorName: me.name,
+                creditorPhone: me.phone,
+                debtorId: debtor.id,
+                debtorName: debtor.name,
+                debtorPhone: debtor.phone,
+                amount,
+                description: desc,
+                createdAt: new Date().toLocaleString(),
+                originalOwnerId: me.id
+            };
+
+            const newRef = push(ref(db, 'debts'));
+            await set(newRef, debt);
+
+            document.getElementById('amountInput').value = '';
+            document.getElementById('descriptionInput').value = '';
+
+            showMessage("تمت الإضافة","success");
+        }
+
+        async function deleteDebt(id){
+            const debt = debts.find(d => d.id === id);
+            if (!debt) return;
+            const me = users.find(u => u.phone === currentUserPhone);
+            if (debt.originalOwnerId !== me.id) {
+                showMessage('فقط صاحب الدين الأصلي يمكنه حذفه', 'error');
+                return;
+            }
+            if (!confirm('هل تريد حذف هذا الدين؟')) return;
+            await remove(ref(db, 'debts/' + debt._key));
+            showMessage('تم حذف الدين بنجاح', 'success');
+        }
+
+        async function transferDebt(id){
+            const debt = debts.find(d => d.id === id);
+            if (!debt) return;
+            const me = users.find(u => u.phone === currentUserPhone);
+            if (debt.originalOwnerId !== me.id) {
+                showMessage('فقط صاحب الدين الأصلي يمكنه نقله', 'error');
+                return;
+            }
+            const input = prompt('أدخل رقم الهاتف الليبي للمستخدم المستلم (مثال: 218912345678 أو 0912345678)');
+            if (!input) return;
+            if (!validateLibyanPhone(input)) {
+                showMessage('رقم الهاتف غير صحيح', 'error');
+                return;
+            }
+            const phone = formatPhone(input);
+            const target = users.find(u => u.phone === phone);
+            if (!target) {
+                showMessage('المستخدم الهدف غير موجود', 'error');
+                return;
+            }
+            if (target.id === debt.creditorId) {
+                showMessage('هذا المستخدم هو بالفعل صاحب الدين الحالي', 'error');
+                return;
+            }
+            await update(ref(db, 'debts/' + debt._key), {
+                creditorId: target.id,
+                creditorName: target.name,
+                creditorPhone: target.phone
+            });
+            showMessage('تم نقل الدين بنجاح', 'success');
+        }
+
+        async function deleteUser(phone){
+            if (!confirm("هل تريد حذف هذا المستخدم؟\nلن يتم حذف الديون.")) return;
+            await remove(ref(db, "users/" + phone));
+            showMessage("تم حذف المستخدم بنجاح","success");
+        }
+
+        function updateUsersList(){
+            const list = document.getElementById('usersList');
+            const others = users.filter(u => u.phone !== currentUserPhone);
+            if (others.length === 0) {
+                list.innerHTML = '<li class="empty-message">لا يوجد مستخدمون</li>';
+                return;
+            }
+            list.innerHTML = others.map(user => `
+                <li class="user-item">
+                    <div style="text-align:right;">
+                        <div class="user-item-name">${user.name}</div>
+                        <div class="user-item-phone">${user.phone}</div>
+                    </div>
+                    <div>
+                        <button class="btn-danger" onclick="deleteUser('${user.phone}')">حذف</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function updateDebtorSelect(){
+            const select = document.getElementById('debtorSelect');
+            select.innerHTML = '<option value="">-- اختر مستخدماً --</option>';
+            users.filter(u => u.phone !== currentUserPhone).forEach(user => {
+                const option = document.createElement('option');
+                option.value = user.id;
+                option.textContent = `${user.name} (${user.phone})`;
+                select.appendChild(option);
+            });
+        }
+
+        function updateMyDebtsList(){
+            const list = document.getElementById('myDebtsList');
+            const currentUserId = users.find(u => u.phone === currentUserPhone)?.id;
+            const myDebts = debts.filter(d => d.debtorId === currentUserId);
+            if (myDebts.length === 0) {
+                list.innerHTML = '<li class="empty-message">لا توجد ديون عليك حالياً</li>';
+                return;
+            }
+            list.innerHTML = myDebts.map(debt => {
+                const showDelete = (debt.originalOwnerId === getCurrentUserId());
+                return `
+                <li class="debt-item">
+                    <div class="debt-info">
+                        <div class="debt-contact">💳 ${debt.creditorName}</div>
+                        <div class="debt-amount">${parseFloat(debt.amount).toFixed(2)} دينار ليبي</div>
+                        <span class="debt-badge owed">أنت مدين</span>
+                        ${debt.description ? `<div style="color:#999;margin-top:8px;font-size:.9em;">📝 ${escapeHtml(debt.description)}</div>` : ''}
+                        <div style="color:#999;margin-top:8px;font-size:.85em;">📅 ${debt.createdAt}</div>
+                    </div>
+                    ${showDelete ? `<button class="btn-danger" onclick="deleteDebt(${debt.id})">حذف</button>` : ''}
+                </li>
+                `;
+            }).join('');
+        }
+
+        function updateDebtsToMeList(){
+            const list = document.getElementById('debtsToMeList');
+            const currentUserId = users.find(u => u.phone === currentUserPhone)?.id;
+            const debtsToMe = debts.filter(d => d.creditorId === currentUserId);
+            if (debtsToMe.length === 0) {
+                list.innerHTML = '<li class="empty-message">لا توجد ديون لك حالياً</li>';
+                return;
+            }
+            list.innerHTML = debtsToMe.map(debt => {
+                const canManage = (debt.originalOwnerId === getCurrentUserId());
+                const actions = canManage ? `
+                    <button onclick="transferDebt(${debt.id})">نقل</button>
+                    <button class="btn-danger" onclick="deleteDebt(${debt.id})">حذف</button>
+                ` : '';
+                return `
+                <li class="debt-item">
+                    <div class="debt-info">
+                        <div class="debt-contact">👤 ${debt.debtorName}</div>
+                        <div class="debt-amount">${parseFloat(debt.amount).toFixed(2)} دينار ليبي</div>
+                        <span class="debt-badge owed-to-me">هو مدين</span>
+                        ${debt.description ? `<div style="color:#999;margin-top:8px;font-size:.9em;">📝 ${escapeHtml(debt.description)}</div>` : ''}
+                        <div style="color:#999;margin-top:8px;font-size:.85em;">📅 ${debt.createdAt}</div>
+                    </div>
+                    ${actions}
+                </li>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+        function getCurrentUserId(){ return users.find(u => u.phone === currentUserPhone)?.id || null; }
+
+        function showMessage(message,type){
+            const container = document.getElementById('messageContainer');
+            const div = document.createElement('div');
+            div.className = (type==='error') ? 'error-message' : 'success-message';
+            div.textContent = message;
+            container.appendChild(div);
+            setTimeout(()=>div.remove(),3000);
+        }
+
+        window.addEventListener('load', ()=>{
+            const saved = localStorage.getItem("loggedUser");
+            if (saved) {
+                const data = JSON.parse(saved);
+                currentUser = data.name;
+                currentUserPhone = data.phone;
+                showMainScreen();
+            } else {
+                showWelcomeScreen();
+            }
+        });
+
+        function logout(){
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem("loggedUser");
+                currentUser = null;
+                currentUserPhone = null;
+                showWelcomeScreen();
+            }
+        }
+
+        window.startApp = startApp;
+        window.addNewUser = addNewUser;
+        window.addDebt = addDebt;
+        window.deleteDebt = deleteDebt;
+        window.transferDebt = transferDebt;
+        window.deleteUser = deleteUser;
+        window.logout = logout;
+
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
